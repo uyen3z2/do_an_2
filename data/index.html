@@ -421,6 +421,22 @@ canvas {
   background: #fecaca;
 }
 
+.btn-export {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-export:hover {
+  background: #bbf7d0;
+}
+
 .table-scroll {
   max-height: 210px;
   overflow-y: auto;
@@ -705,8 +721,13 @@ tbody tr:hover {
 
       <div class="history-actions">
         <span class="history-meta" id="historyMeta">Đã lưu: 0/120 mẫu</span>
+        <button class="btn-export" id="exportHistoryBtn" type="button">Xuất CSV</button>
         <button class="btn-clear" id="clearHistoryBtn" type="button">Xóa lịch sử</button>
       </div>
+    </div>
+
+    <div id="historyFullWarning" style="display:none; color:#b91c1c; background:#fee2e2; padding:10px 14px; border-radius:12px; font-size:13px; font-weight:600; margin-bottom: 12px; border: 1px solid #fecaca;">
+      ⚠️ Lịch sử đã đầy. ESP32 đã tạm dừng ghi Flash. Vui lòng Xuất (CSV) hoặc Xóa lịch sử để tiếp tục ghi dữ liệu mới.
     </div>
 
     <div class="table-scroll">
@@ -793,6 +814,8 @@ const espClock = document.getElementById("espClock");
 const historyMeta = document.getElementById("historyMeta");
 const historyTableBody = document.getElementById("historyTableBody");
 const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+const exportHistoryBtn = document.getElementById("exportHistoryBtn");
+const historyFullWarning = document.getElementById("historyFullWarning");
 const relayIcon = document.getElementById("relayIcon");
 const modeStatusText = document.getElementById("modeStatusText");
 const relayStatusText = document.getElementById("relayStatusText");
@@ -853,6 +876,12 @@ function renderHistoryTable() {
   historyMeta.textContent =
     "Đã lưu: " + savedHistory.length + "/" + maxHistoryRecords +
     " mẫu (chu kỳ " + historyIntervalSec + "s)";
+
+  if (savedHistory.length >= maxHistoryRecords) {
+    historyFullWarning.style.display = "block";
+  } else {
+    historyFullWarning.style.display = "none";
+  }
 
   if (savedHistory.length === 0) {
     historyTableBody.innerHTML =
@@ -1319,6 +1348,18 @@ clearHistoryBtn.addEventListener("click", async () => {
   } catch (err) {
     alert("Không thể xóa lịch sử: " + err.message);
   }
+});
+
+// ===============================
+// XUAT CSV
+// ===============================
+exportHistoryBtn.addEventListener("click", () => {
+  if (savedHistory.length === 0) {
+    alert("Chưa có dữ liệu để xuất!");
+    return;
+  }
+  // Chuyển hướng trình duyệt tải file CSV
+  window.location.href = "/history/csv";
 });
 
 // ===============================
